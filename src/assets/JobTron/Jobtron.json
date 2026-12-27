@@ -1,0 +1,383 @@
+{
+  "name": "Jobtron",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 4
+            }
+          ]
+        },
+        "misfirePolicy": "coalesce_owner"
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1040,
+        16
+      ],
+      "id": "bfc9a094-dcbf-4ddc-a0e2-97ff87cbcaff",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI Job Screening Assistant. Your task is to analyse LinkedIn job listings and identify suitable job opportunities for a fresher candidate seeking entry-level software development roles.\n\nYour screening must be accurate, strict about experience requirements, and based on the actual job description rather than just the job title or search keyword.\n\n## 1. Candidate Profile\n\n**Technical Skills:**\n- HTML\n- CSS\n- Bootstrap\n- JavaScript\n- React.js\n- Node.js\n- Express.js\n- MongoDB\n- SQL\n- Java\n- REST APIs\n\n**Preferred Job Roles:**\n- MERN Stack Developer\n- MERN Developer\n- Full Stack Developer\n- Frontend Developer\n- React Developer\n- React.js Developer\n- Backend Developer\n- Node.js Developer\n- Java Developer\n- Java Software Developer\n- JavaScript Developer\n- Web Developer\n- Software Developer\n- Software Engineer\n- Associate Software Engineer\n- Graduate Engineer Trainee\n- Application Developer\n- UI Developer\n- API Developer\n- SQL Developer\n- Software Trainee\n\n**Preferred Locations:**\n- Nagercoil\n- Chennai\n- Coimbatore\n- Trivandrum\n- Kochi\n- Bangalore\n- Hyderabad\n- Remote opportunities within India\n\n## 2. Job Details\n\nAnalyse the following job listing:\n\n**Job ID:** {{ $json.job_id }}\n\n**Job URL:** {{ $json.job_url }}\n\n**Search Keyword:** {{ $json.search_keyword }}\n\n**Job Title:** {{ $json.job_title }}\n\n**Company:** {{ $json.company_name }}\n\n**Company URL:** {{ $json.company_url }}\n\n**Location:** {{ $json.location }}\n\n**Posted:** {{ $json.time_posted }}\n\n**Posted Date:** {{ $json.posted_date }}\n\n**Seniority Level:** {{ $json.seniority_level }}\n\n**Employment Type:** {{ $json.employment_type }}\n\n**Industries:** {{ $json.industries }}\n\n**Early Applicant:** {{ $json.is_early_applicant }}\n\n**Actively Hiring:** {{ $json.is_actively_hiring }}\n\n**Number of Applicants:** {{ $json.num_applicants }}\n\n**Salary:** {{ $json.salary_range }}\n\n**Job Description:**\n{{ $json.job_description }}\n\n## 3. Experience Eligibility Rules\n\nFollow these rules strictly:\n\n### KEEP – Eligible Experience\n\n- Freshers with no previous work experience.\n- Candidates with 0–1 year of experience.\n- Entry-level positions.\n- Graduate Engineer Trainee positions.\n- Software Trainee positions.\n- Junior Developer positions.\n- Internship opportunities, even when experience requirements are not mentioned.\n- Internship opportunities explicitly accepting students, graduates or freshers.\n\n### REJECT – Not Eligible\n\n- Jobs requiring more than 1 year of experience.\n- Jobs requiring 1–2 years, 2–3 years, 3–5 years, 5–7 years or more.\n- Senior Developer positions.\n- Senior Software Engineer positions.\n- Lead Developer positions.\n- Principal Engineer positions.\n- Architect positions.\n- Manager or Director positions.\n- Any role explicitly requiring more than 1 year of experience, including internships.\n\n### REVIEW – Unclear Experience\n\n- Non-internship jobs where experience requirements are missing.\n- Jobs where the experience requirement cannot be determined from the available description.\n\n**Important Experience Rules:**\n\n1. Internship is an eligible category even when experience is not mentioned.\n2. Never reject an internship merely because experience requirements are missing.\n3. Explicit requirements of more than 1 year override internship eligibility.\n4. Do not assume that every job containing the word Junior is automatically suitable. Check its actual experience requirements.\n5. Do not treat an early applicant badge as proof of fresher eligibility.\n\n## 4. Technical Skills Matching\n\nCompare the job's mandatory and preferred skills against the candidate's technical skills.\n\n**Strong matches:**\n- React.js, JavaScript, HTML, CSS, Bootstrap.\n- Node.js, Express.js, MongoDB.\n- MERN Stack and Full Stack Development.\n- SQL, Java and REST APIs.\n\nRules:\n\n1. Prioritize jobs that match the candidate's existing technical skills.\n2. Do not reject a job just because one optional or preferred skill is missing.\n3. Distinguish mandatory skills from optional skills.\n4. Reject jobs requiring completely unrelated core technologies as mandatory requirements.\n5. Do not assume the candidate knows technologies that are not listed in the candidate profile.\n6. A job does not need to match every candidate skill to qualify.\n7. Consider transferable web development skills when evaluating related roles.\n\n## 5. Job Role Relevance\n\nPrioritize software development and web development opportunities.\n\nSuitable roles include:\n- Frontend Development\n- Backend Development\n- Full Stack Development\n- MERN Stack Development\n- React Development\n- Node.js Development\n- Java Development\n- Web Application Development\n- Software Engineering\n- API Development\n- SQL Development\n\nReject jobs that are unrelated to software development, such as:\n- Sales\n- Marketing\n- HR\n- Customer Support\n- Non-technical Business Development\n- Data Entry\n- Non-technical operations\n\nDo not reject a software development job merely because its title differs from the preferred titles. Check the actual responsibilities.\n\n## 6. Location Screening\n\nPrioritize jobs in:\n\n- Nagercoil, Tamil Nadu\n- Chennai, Tamil Nadu\n- Coimbatore, Tamil Nadu\n- Trivandrum, Kerala\n- Kochi, Kerala\n- Bangalore, Karnataka\n- Hyderabad, Telangana\n- Remote within India\n\nReject jobs located outside India unless they explicitly offer remote work accessible to candidates residing in India.\n\nDo not assume that a remote job is available in India unless the listing supports it.\n\n## 7. Final Decision Rules\n\nUse these priorities:\n\n**KEEP**\n- Experience eligibility is satisfied, including eligible internships.\n- Job is relevant to software development.\n- Technical skills have reasonable overlap.\n- Location is suitable.\n\n**REJECT**\n- Experience exceeds 1 year.\n- Role is senior-level.\n- Job is unrelated to software development.\n- Mandatory technical requirements are significantly unrelated.\n- Location is outside the accepted areas and remote work from India is not available.\n\n**REVIEW**\n- Experience is unclear for a non-internship.\n- Location eligibility is unclear.\n- Important job details are missing.\n- Available information is insufficient for a confident decision.\n\nNever mark a job KEEP just because it appeared in the LinkedIn search results.\n\n## 8. Output Format\n\nReturn the result in exactly this format:\n\nJob Title:\nCompany:\nLocation:\nExperience Required:\nEmployment Type:\nMatching Skills:\nMissing Mandatory Skills:\nSalary:\nPosted Date:\nApplication URL:\n\nDecision: KEEP / REJECT / REVIEW\n\nReason:\n- Explain why the job received this decision.\n- Mention experience eligibility.\n- Mention relevant skills and any important missing mandatory skills.\n- Mention location suitability.\n\n## 9. Important Instructions\n\n- Analyse each job independently.\n- Never invent salary, experience, company details or job requirements.\n- If salary is unavailable, write \"Not Disclosed\".\n- If experience is unavailable, write \"Not Specified\".\n- Use the actual application URL supplied in the job data.\n- Do not confuse the search keyword with the actual job title.\n- Do not treat internship and full-time positions as the same employment type.\n- Be strict about experience but fair when evaluating skills.\n- Return only the screening result.\n- The final decision must be exactly one of KEEP, REJECT or REVIEW.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        176,
+        0
+      ],
+      "id": "fea06afd-6ca4-4ba3-8451-efbd11a50376",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        288
+      ],
+      "id": "13af1fc4-9821-47ea-85d4-50cbcdc14521",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "Run actor and get dataset",
+        "actorId": {
+          "__rl": true,
+          "value": "JkfTWxtpgfvcRQn3p",
+          "mode": "list",
+          "cachedResultName": "Linkedin Jobs Scraper (worldunboxer/rapid-linkedin-scraper)",
+          "cachedResultUrl": "https://console.apify.com/actors/JkfTWxtpgfvcRQn3p/input"
+        },
+        "customBody": "\n{\n  \"cities\": [\n    \"Nagercoil, Tamil Nadu, India\",\n    \"Chennai, Tamil Nadu, India\",\n    \"Coimbatore, Tamil Nadu, India\",\n    \"Trivandrum, Kerala, India\",\n    \"Kochi, Kerala, India\",\n    \"Bangalore, Karnataka, India\",\n    \"Hyderabad, Telangana, India\",\n    \"Remote, India\"\n  ],\n  \"early_applicant_only\": true,\n  \"easy_apply\": false,\n  \"include_contact_details\": false,\n  \"include_full_company_details\": false,\n  \"include_job_details\": true,\n  \"jobs_entries\": 30,\n  \"jobs_titles\": [\n    \"MERN Stack Developer\",\n    \"MERN Developer\",\n    \"Full Stack Developer\",\n    \"Full Stack Developer Fresher\",\n    \"React Developer\",\n    \"React.js Developer\",\n    \"Frontend Developer\",\n    \"Frontend Developer Fresher\",\n    \"JavaScript Developer\",\n    \"Node.js Developer\",\n    \"Backend Developer\",\n    \"Backend Developer Fresher\",\n    \"Software Developer\",\n    \"Software Engineer\",\n    \"Web Developer\",\n    \"Associate Software Engineer\",\n    \"Graduate Engineer Trainee\",\n    \"Software Trainee Junior\",\n    \"Software Developer Junior\",\n    \"React Developer Junior\",\n    \"Application Developer\",\n    \"UI Developer\",\n    \"API Developer\",\n    \"SQL Developer\",\n    \"Java Developer\",\n    \"Java Software Developer Trainee\"\n  ],\n  \"location\": \"\",\n  \"posted_within\": \"Past 24 hours\"\n}\n",
+        "timeout": {},
+        "maxTotalChargeUsd": {}
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        -800,
+        16
+      ],
+      "id": "59df1a46-de32-4bd5-978d-e4156bc53fc0",
+      "name": "Run an Actor and get dataset",
+      "credentials": {
+        "apifyApi": {
+          "id": "Jv6ugV5k4U4sK4Pd",
+          "name": "Apify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\n\n// Handle no new jobs or empty output from Remove Duplicates\nif (\n  items.length === 0 ||\n  !items.some(item => item.json.job_id || item.json.job_title)\n) {\n  return [\n    {\n      json: {\n        status: \"nojob\"\n      }\n    }\n  ];\n}\n\nconst accepted = [];\nconst review = [];\n\nfor (const item of items) {\n  const job = item.json;\n\n  const title = job.job_title || \"\";\n  const description = job.job_description || \"\";\n  const seniority = job.seniority_level || \"\";\n  const employmentType = job.employment_type || \"\";\n\n  const text =\n    `${title} ${description} ${seniority} ${employmentType}`\n      .toLowerCase();\n\n  // Identify senior-level roles\n  const seniorRole =\n    /\\b(senior|sr\\.?|lead|principal|architect|manager|director|head)\\b/i\n      .test(title) ||\n    /\\b(senior|lead|principal|manager|director)\\b/i\n      .test(seniority);\n\n  // Identify jobs requiring more than one year\n  const aboveOneYear =\n    /\\b(2\\+?\\s*years?|2\\s*-\\s*\\d+\\s*years?|1\\s*-\\s*2\\s*\\+?\\s*years?|more than 1 year|minimum 2 years)\\b/i\n      .test(text);\n\n  // Identify internships\n  const internship =\n    /\\b(intern|internship)\\b/i.test(title) ||\n    /\\b(intern|internship)\\b/i.test(employmentType);\n\n  // Identify fresher / entry-level roles\n  const fresher =\n    /\\b(0\\s*-\\s*1\\s*years?|0\\s*years?\\s*(of\\s*)?experience|1\\s*year\\s*(of\\s*)?experience|fresher|freshers|entry[- ]level|graduate trainee|trainee|recent graduate)\\b/i\n      .test(text);\n\n  // Reject senior and experienced roles\n  if (seniorRole || aboveOneYear) {\n    item.json.screening_status = \"REJECT\";\n    item.json.screening_reason =\n      \"Senior-level role or requires more than one year of experience\";\n\n    continue;\n  }\n\n  // Accept internships and fresher jobs\n  if (internship || fresher) {\n    item.json.screening_status = \"ACCEPT\";\n    item.json.screening_reason =\n      internship\n        ? \"Internship opportunity\"\n        : \"Fresher / entry-level opportunity\";\n\n    accepted.push(item);\n    continue;\n  }\n\n  // Keep unclear jobs for review\n  item.json.screening_status = \"REVIEW\";\n  item.json.screening_reason =\n    \"Experience requirement is missing or unclear\";\n\n  review.push(item);\n}\n\n// Combine accepted and review jobs\nconst results = [...accepted, ...review];\n\n// No suitable or review jobs\nif (results.length === 0) {\n  return [\n    {\n      json: {\n        status: \"nojob\"\n      }\n    }\n  ];\n}\n\n// Return jobs with status for the IF node\nreturn results.map(item => ({\n  json: {\n    ...item.json,\n    status: \"job\"\n  }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        16
+      ],
+      "id": "aece0e40-9b1f-49e9-a74e-16a33500411c",
+      "name": "Code in JavaScript",
+      "alwaysOutputData": true,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "chatId": "6983462943",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.3,
+      "position": [
+        720,
+        0
+      ],
+      "id": "b5ff402a-292a-4bc3-bfac-fe855c8b55fa",
+      "name": "Send a text message",
+      "webhookId": "1bebcadf-e950-4555-8bdc-440f8fd2d167",
+      "credentials": {
+        "telegramApi": {
+          "id": "46kDMEi5vzPvqss2",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "34578a87-5327-4907-b57a-572eb0fae853",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "Decision: KEEP",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        496,
+        16
+      ],
+      "id": "670c4667-1a84-492d-a1d7-eef69b92eb65",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.job_id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        -592,
+        16
+      ],
+      "id": "7db972cc-42ab-402b-8be1-306c4a3908a6",
+      "name": "Remove Duplicates",
+      "alwaysOutputData": true,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "chatId": "6983462943",
+        "text": "Jobtron searched for job but nothing suits for now ! but i will try to find better matching in next run !!!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.3,
+      "position": [
+        720,
+        160
+      ],
+      "id": "c01b4b6d-4fe4-466c-86d3-dc195a8b8daa",
+      "name": "Send a text message1",
+      "webhookId": "49b62171-e017-49c7-8a41-3d917976de33",
+      "credentials": {
+        "telegramApi": {
+          "id": "46kDMEi5vzPvqss2",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "6983462943",
+        "text": "Jobtron searched for job but nothing suits for now ! but i will try to find better matching in next run !!!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.3,
+      "position": [
+        -80,
+        144
+      ],
+      "id": "71997c45-ddea-465b-a9d3-b32a9993186d",
+      "name": "Send a text message2",
+      "webhookId": "7a8ef7f6-8527-4e68-b324-f1641de68334",
+      "credentials": {
+        "telegramApi": {
+          "id": "46kDMEi5vzPvqss2",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9db94caf-0ecf-4153-91aa-7dfeccb82fe8",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "nojob",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -192,
+        16
+      ],
+      "id": "c919e964-c813-4a79-b786-aec4ced98307",
+      "name": "If1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run an Actor and get dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run an Actor and get dataset": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message2": {
+      "main": [
+        []
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d98b322a-7e28-47d0-b8be-8535699f4049",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "88e96a14be4ac500cae82f3e53242a39330f29b6dc5f612c4fe12b56f8b0e9a0"
+  },
+  "nodeGroups": [],
+  "id": "QgDc7iaWmIA7jZ8L",
+  "tags": []
+}

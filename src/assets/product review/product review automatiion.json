@@ -1,0 +1,320 @@
+{
+  "name": "product review automatiion",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "product review form",
+        "formDescription": "product review form  which is used to get review from user for the product improvement and increase the product sales by understanding user needs",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "customer_name"
+            },
+            {
+              "fieldLabel": "email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "product_name"
+            },
+            {
+              "fieldLabel": "overall rating",
+              "fieldType": "radio",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "1"
+                  },
+                  {
+                    "option": "2"
+                  },
+                  {
+                    "option": "3"
+                  },
+                  {
+                    "option": "4"
+                  },
+                  {
+                    "option": "5"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "what would you like us to improve",
+              "fieldType": "radio",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "quality"
+                  },
+                  {
+                    "option": "effective pricing"
+                  },
+                  {
+                    "option": "others"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "your suggestion for product improvemts",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8657e2d5-f86d-43d4-a509-cbaa6cfcde58",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "fbfe7115-cdba-4eb6-9d42-f157d840f75e"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "W3fKEcx7NByxbdEg",
+          "mode": "list",
+          "cachedResultName": "product_review",
+          "cachedResultUrl": "/projects/lC7bIgF5wB9u7nrd/datatables/W3fKEcx7NByxbdEg"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer_name": "={{ $json.customer_name }}",
+            "email": "={{ $json.email }}",
+            "product_name": "={{ $json.product_name }}",
+            "overall_rating": "={{ Number($json['overall rating']) }}",
+            "improvements": "={{ $json['what would you like us to improve'] }}",
+            "suggesions": "={{ $json['your suggestion for product improvemts'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "product_name",
+              "displayName": "product_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "overall_rating",
+              "displayName": "overall_rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "improvements",
+              "displayName": "improvements",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "suggesions",
+              "displayName": "suggesions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "bdd03390-5df9-4895-9d5b-471e8ba2d67f",
+      "name": "Insert row",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a customer feedback assistant.\n\nAnalyze this product feedback and write a short, professional thank-you email.\n\nProduct Name: {{ $json.product_name }}\nCustomer Name: {{ $json.customer_name }}\nRating: {{ $json.overall_rating }}/5\nImprovement Area: {{ $json.improvements }}\nCustomer Suggestion: {{ $json.suggesions }}\n\nYour task:\nUnderstand the customer's suggestion and acknowledge it politely.\n\nWrite an email that:\n- Greets the customer by name.\n- Mentions the product.\n- Acknowledges their feedback.\n- Confirms that the feedback has been recorded.\n- Thanks them for helping improve the product.\n\nSTRICT OUTPUT RULES:\nReturn ONLY the email body.\nMaximum 60 words.\nNo sentiment analysis.\nNo priority analysis.\nNo headings.\nNo bullet points.\nNo Markdown.\nNo explanations.\nNo introductory phrases.\nNo additional suggestions.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "75fad543-f0a0-492d-9750-701c7c2771ce",
+      "name": "AI Agent",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "model": "qwen-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAlibabaCloud",
+      "typeVersion": 1.1,
+      "position": [
+        320,
+        208
+      ],
+      "id": "f01894b4-f600-4298-967c-f2f76c888b0c",
+      "name": "Qwen Cloud Chat Model",
+      "credentials": {
+        "alibabaCloudApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "session_id"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        464,
+        208
+      ],
+      "id": "7b334f64-63b7-4f89-a61a-3414e83fac74",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Insert row').item.json.email }}",
+        "subject": "product review feedback received",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "53ce48d7-ed13-4668-84f4-bccf54e94e34",
+      "name": "Send a message",
+      "webhookId": "fa75f941-1e93-4001-9164-c1e4fc3429d9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "kZ46ADViwffTRNls",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qwen Cloud Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3716bd65-8eaa-496a-9372-a61b94abe6ef",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "88e96a14be4ac500cae82f3e53242a39330f29b6dc5f612c4fe12b56f8b0e9a0"
+  },
+  "nodeGroups": [],
+  "id": "FLAGsEc6HjPFTmfA",
+  "tags": []
+}

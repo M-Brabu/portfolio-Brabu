@@ -1,17 +1,47 @@
-import {Link} from 'react-router-dom'
-function Navbar(){
-    return(
-        <>
-        <div className="navbar">
-            <div className="brabu-nav">Brabu M</div>
-            <div className="nav-btn-group">
-                <Link to="/"><button className="nav-btn">Home</button></Link>
-                <Link to="/about"><button className="nav-btn">About</button></Link>
-                <Link to="/project"><button className="nav-btn">Projects</button></Link>
-                <Link to="/Skills"><button className="nav-btn">Skills</button></Link>
-            </div>
-        </div>
-        </>
-    )
+import { NavLink, Link, useLocation } from 'react-router-dom'
+
+function Navbar() {
+  const { pathname, hash } = useLocation()
+
+  const linkClass = ({ isActive }) =>
+    isActive ? 'nav-link active' : 'nav-link'
+
+  const isProjectsActive =
+    pathname === '/project' && hash !== '#automation-projects'
+  const isAutomationsActive =
+    pathname === '/project' && hash === '#automation-projects'
+
+  return (
+    <header className="navbar">
+      <Link to="/" className="brabu-nav">
+        <span className="brand-dot" aria-hidden="true" />
+        <span>Brabu M</span>
+      </Link>
+      <nav className="nav-btn-group" aria-label="Main navigation">
+        <NavLink to="/" end className={linkClass}>
+          Home
+        </NavLink>
+        <NavLink to="/about" className={linkClass}>
+          About
+        </NavLink>
+        <Link
+          to="/project"
+          className={isProjectsActive ? 'nav-link active' : 'nav-link'}
+        >
+          Projects
+        </Link>
+        <Link
+          to="/project#automation-projects"
+          className={isAutomationsActive ? 'nav-link active' : 'nav-link'}
+        >
+          Automations
+        </Link>
+        <NavLink to="/skills" className={linkClass}>
+          Skills
+        </NavLink>
+      </nav>
+    </header>
+  )
 }
+
 export default Navbar

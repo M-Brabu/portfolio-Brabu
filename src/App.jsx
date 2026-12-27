@@ -1,21 +1,20 @@
-import Home from "./components/Home";
-import About from "./components/About";
-import Skills from "./components/Skills";
-import Project from "./components/Project";
-import {createBrowserRouter,RouterProvider}from 'react-router-dom'
+import './App.css'
+import Home from './components/Home'
+import About from './components/About'
+import Skills from './components/Skills'
+import Project from './components/Project'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+
+const router = createBrowserRouter([
+  { path: '/', element: <Home /> },
+  { path: '/about', element: <About /> },
+  { path: '/project', element: <Project /> },
+  { path: '/skills', element: <Skills /> },
+  { path: '*', element: <Home /> },
+])
+
 function App() {
-  const router = createBrowserRouter(
-    [
-    {element:<Home/>,path:"/"},
-    {element:<About/>,path:"/About"},
-    {element:<Project/>,path:"/Project"},
-    {element:<Skills/>,path:"/Skills"},
-    ])
-  return (
-    <>
-    <RouterProvider router={router}/>
-    </>
-  )
+  return <RouterProvider router={router} />
 }
 
 export default App

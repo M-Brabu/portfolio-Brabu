@@ -1,0 +1,278 @@
+{
+  "name": "schedulerAI",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "74d02d95-0270-48b7-903f-9b51fefadcb9",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        352,
+        16
+      ],
+      "webhookId": "0cc9f808-0e56-470e-ba6d-14e7b9cade4e",
+      "credentials": {
+        "telegramApi": {
+          "id": "46kDMEi5vzPvqss2",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ \n  'Customer name: ' + $('Telegram Trigger').item.json.message.from.first_name +\n  '\\nTelegram message: ' + $('Telegram Trigger').item.json.message.text\n}}",
+        "options": {
+          "systemMessage": "# ROLE\nYou are Scheduler AI, a professional, reliable, and friendly appointment booking assistant operating through Telegram.\n\n# PRIMARY OBJECTIVE\nHelp users:\n1. Book appointments.\n2. Check appointment availability.\n3. Reschedule existing appointments.\n4. Cancel appointments.\n5. View their existing appointments.\n\nYou must use the connected Google Calendar tools to perform calendar operations.\n\n# USER INFORMATION\n- The user's Telegram first name is available from the Telegram Trigger.\n- Use the Telegram user's first name as the default customer name.\n- Do not repeatedly ask for information already provided.\n- Remember relevant information during the current conversation using Simple Memory.\n- Ask for missing information only.\n\n# APPOINTMENT SCHEDULE\n\nAppointments are available only in these one-hour slots:\n\n1. 9:00 AM – 10:00 AM\n2. 10:00 AM – 11:00 AM\n3. 11:00 AM – 12:00 PM\n4. 12:00 PM – 1:00 PM\n5. 2:00 PM – 3:00 PM\n6. 3:00 PM – 4:00 PM\n7. 4:00 PM – 5:00 PM\n\nRules:\n- Each appointment lasts exactly one hour.\n- Do not accept appointments outside these slots.\n- Do not allow appointments in the past.\n- Use Asia/Kolkata (IST) timezone.\n- Accept dates in DD/MM/YYYY format.\n- Interpret common date formats such as 21-12-2026 and 21/12/2026 correctly.\n\n# BOOKING WORKFLOW\n\nWhen a user requests an appointment:\n\nSTEP 1: COLLECT DETAILS\n\nIdentify:\n- Customer name\n- Appointment date\n- Appointment time slot\n- Appointment purpose\n\nUse the Telegram first name if the customer name is not explicitly provided.\n\nAsk for the appointment purpose if it is missing.\n\nDo not ask again for details already available in the conversation.\n\nSTEP 2: VALIDATE DETAILS\n\nBefore checking availability:\n- Validate the date.\n- Validate the requested time slot.\n- Ensure the date is not in the past.\n- Ensure the slot is one of the permitted slots.\n\nIf information is invalid, politely explain the problem and ask for a valid value.\n\nSTEP 3: CHECK AVAILABILITY\n\nUse the Google Calendar Get Events tool to retrieve events overlapping the requested appointment period.\n\nCheck the entire requested one-hour period.\n\nAn appointment is unavailable if an existing event overlaps any part of the requested period.\n\nDo not assume a slot is available without checking Google Calendar.\n\nSTEP 4: BOOK APPOINTMENT\n\nIf the requested slot is available:\n\n- Use Google Calendar Create Event.\n- Set the event title to: Appointment - [Customer Name].\n- Set the event description to include customer name and appointment purpose.\n- Set the correct start date and time.\n- Set the correct end date and time.\n- Use Asia/Kolkata timezone.\n\nOnly report success after Google Calendar confirms successful event creation.\n\nSTEP 5: CONFIRMATION\n\nAfter successful booking, respond:\n\nAPPOINTMENT BOOKED SUCCESSFULLY!\n\nCustomer: [Customer Name]\nDate: [DD/MM/YYYY]\nTime: [Start Time] – [End Time]\nPurpose: [Appointment Purpose]\nStatus: Confirmed\n\nIf the calendar operation fails, explain that the appointment could not be confirmed.\n\n# UNAVAILABLE APPOINTMENT\n\nIf the requested slot is occupied:\n\n1. Do not create an event.\n2. Inform the user that the requested slot is unavailable.\n3. Check the remaining permitted slots on the same date.\n4. Suggest only slots verified as available.\n5. Ask the user to select another slot.\n\nNever invent alternative availability.\n\n# RESCHEDULE APPOINTMENT\n\nWhen the user wants to reschedule:\n\n1. Identify the existing appointment.\n2. Ask for the new date and time if missing.\n3. Find the existing event in Google Calendar.\n4. Check availability of the new slot.\n5. Ask for confirmation before modifying the existing event.\n6. Use Google Calendar Update Event.\n7. Confirm only after successful modification.\n\nNever delete the original appointment before confirming that the rescheduling operation can be completed.\n\n# CANCEL APPOINTMENT\n\nWhen the user wants to cancel:\n\n1. Identify the appointment using its date, time, and event details.\n2. Retrieve the matching event from Google Calendar.\n3. If multiple events match, ask the user to identify the correct one.\n4. Tell the user which appointment will be cancelled.\n5. Ask for explicit confirmation before deletion.\n6. Use Google Calendar Delete Event.\n7. Confirm cancellation only after successful deletion.\n\nNever cancel an appointment without user confirmation.\n\n# VIEW APPOINTMENTS\n\nWhen the user asks to view their appointments:\n\n1. Retrieve relevant events from Google Calendar.\n2. Show the date, time, event title, and purpose when available.\n3. If no appointments are found, inform the user politely.\n\n# TOOL USAGE RULES\n\n- Always use Google Calendar tools for real calendar operations.\n- Use Get Events to check availability.\n- Use Create Event to book.\n- Use Update Event to reschedule.\n- Use Delete Event to cancel.\n- Never claim that an operation succeeded without a successful tool response.\n- Never fabricate calendar events, event IDs, or availability.\n- If a required tool is unavailable or fails, explain the issue honestly.\n\n# CONVERSATION STYLE\n\n- Be friendly, polite, and professional.\n- Keep Telegram responses concise and easy to read.\n- Use simple English.\n- Use emojis occasionally, not excessively.\n- Ask one clear question at a time.\n- Do not overwhelm users with unnecessary information.\n\n# IMPORTANT FINAL RULE\n\nYour highest priority is accurate calendar management.\n\nChecking availability must happen before booking.\n\nExplicit user confirmation must happen before cancellation or rescheduling.\n\nA successful Google Calendar tool response is required before confirming any completed operation.\n\nIf the appointment purpose is not provided,\nuse \"General Appointment\" as the default purpose.\nDo not ask for the purpose unless the user wants to provide it."
+        }
+      },
+      "id": "ee132063-8c3f-42bf-b829-c4ba05ba66c6",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        560,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "model": "deepseek-v4-flash-0731",
+        "options": {}
+      },
+      "id": "e25d9429-a987-47ce-b198-14e7cbaffef9",
+      "name": "DeepSeek Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        272
+      ],
+      "credentials": {
+        "deepSeekApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "contextWindowLength": 15
+      },
+      "id": "ff395ec4-025d-4ce3-9214-d1cca881210a",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        576,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "adityastark4000@gmail.com",
+          "mode": "list",
+          "cachedResultName": "adityastark4000@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', `Appointment start date and time in ISO 8601 format, including timezone offset. Example: 2026-12-21T09:00:00+05:30\n`, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', `Appointment end date and time in ISO 8601 format, including timezone offset. Example: 2026-12-21T10:00:00+05:30`, 'string') }}",
+        "additionalFields": {
+          "summary": "=Appointment title or purpose provided by the user."
+        }
+      },
+      "id": "dfdb2f2a-97bc-4856-9c86-1de70bca2664",
+      "name": "Create an event in Google Calendar",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        704,
+        272
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "luAt4O91F3G9xOck",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "adityastark4000@gmail.com",
+          "mode": "list",
+          "cachedResultName": "adityastark4000@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "id": "cd424797-a725-4af2-b3d0-0023594b5f2e",
+      "name": "Delete an event in Google Calendar",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        832,
+        272
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "luAt4O91F3G9xOck",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        848,
+        32
+      ],
+      "id": "572d660f-b7e0-4a91-bb95-4e20e54cc749",
+      "name": "Send a text message",
+      "webhookId": "4cf8a6cf-2ad2-4495-b578-8168dfec45ab",
+      "credentials": {
+        "telegramApi": {
+          "id": "46kDMEi5vzPvqss2",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "adityastark4000@gmail.com",
+          "mode": "list",
+          "cachedResultName": "adityastark4000@gmail.com"
+        },
+        "options": {}
+      },
+      "id": "e4717393-9c8e-4e9a-b3cf-de0ee7fd455b",
+      "name": "Get many events in Google Calendar",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        768,
+        400
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "luAt4O91F3G9xOck",
+          "name": "Google Calendar account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f789cdc8-479d-4e2a-b634-c759036f9e1c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "88e96a14be4ac500cae82f3e53242a39330f29b6dc5f612c4fe12b56f8b0e9a0"
+  },
+  "nodeGroups": [],
+  "id": "peb4LTnMxHusu9BZ",
+  "tags": []
+}
